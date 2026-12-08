@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMes</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1220;
+      color: #e2e8f0;
+    }
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+    .topbar {
+      background: #131d33;
+      border: 1px solid #263859;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+    .pill {
+      background: #0b1220;
+      border: 1px solid #263859;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-weight: 600;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 520px;
+    }
+    @media (max-width: 820px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<style>
+  .sidebar, .chat-panel {
+    background: #131d33;
+    border: 1px solid #263859;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px;
+    border-bottom: 1px solid #263859;
+    background: #0f172a;
+  }
+  .tabs-bar button {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tabs-bar button.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
+  }
+  .chat-list { padding: 10px; overflow-y: auto; flex: 1; }
+  .chat-row {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    margin-bottom: 6px;
+    background: #0f172a;
+  }
+  .chat-row:hover { border-color: #334155; }
+  .chat-row.active { border-color: #38bdf8; background: #172554; }
+  .tab-pane { padding: 12px; overflow-y: auto; flex: 1; }
+  .hidden { display: none !important; }
+  .chat-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #263859;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #0f172a;
+  }
+  .messages-box {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 280px;
+  }
+  .msg-bubble {
+    max-width: 78%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .msg-out {
+    align-self: flex-end;
+    background: #0284c7;
+    color: #fff;
+  }
+  .msg-in {
+    align-self: flex-start;
+    background: #1e293b;
+    color: #f1f5f9;
+  }
+  .msg-nft {
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.28);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.75);
+  }
+  .msg-trade {
+    align-self: stretch;
+    max-width: 100%;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .msg-meta {
+    font-size: 10.5px;
+    opacity: 0.78;
+    margin-top: 4px;
+  }
+  .trade-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .composer {
+    padding: 10px 12px;
+    border-top: 1px solid #263859;
+    display: flex;
+    gap: 8px;
+    background: #0f172a;
+  }
+  input, select {
+    width: 100%;
+    background: #0b1220;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .composer input { margin-bottom: 0; flex: 1; }
+  .btn {
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { background: #0369a1; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-block { width: 100%; }
+  .btn-half { flex: 1; }
+  .btn-green { background: #16a34a; }
+  .btn-red { background: #dc2626; }
+  .btn-gold { background: #d97706; }
+  .btn-ghost { background: #1e293b; border: 1px solid #334155; }
+  .nft-card {
+    background: #0f172a;
+    border: 1px solid #263859;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .nft-chip {
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  }
+  .rare-tag {
+    display: inline-block;
+    background: rgba(0,0,0,0.45);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    margin-left: 4px;
+  }
+  .status-bar {
+    background: #131d33;
+    border: 1px solid #263859;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #authScreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 380px;
+    background: #131d33;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .auth-err {
+    color: #f87171;
+    font-size: 12.5px;
+    min-height: 18px;
+    margin-bottom: 8px;
+  }
+</style>
+<body>
+  <div id="authScreen">
+    <div class="auth-card">
+      <h2 style="margin:0 0 6px;color:#38bdf8;">SmartMes</h2>
+      <div style="font-size:12.5px;color:#94a3b8;margin-bottom:14px;">Вход или регистрация аккаунта</div>
+      <label style="font-size:12px;color:#cbd5e1;">Никнейм</label>
+      <input id="inNick" type="text" placeholder="Например: Саша" />
+      <label style="font-size:12px;color:#cbd5e1;">Username (латиница, без @)</label>
+      <input id="inUser" type="text" placeholder="Например: sasha_01" />
+      <label style="font-size:12px;color:#cbd5e1;">Пароль</label>
+      <input id="inPass" type="password" placeholder="Минимум 4 символа" />
+      <div id="authErr" class="auth-err"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnLoginAcc" type="button" class="btn btn-half">Войти</button>
+        <button id="btnRegisterAcc" type="button" class="btn btn-green btn-half">Зарегистрироваться</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">SmartMes</div>
+      <div class="stats">
+        <div class="pill">⭐ <span id="uiStars">0</span></div>
+        <div class="pill">⚡ Клик: +<span id="uiPower">1</span></div>
+        <div class="pill">💵 <span id="uiUsdt">0.00</span> USDT</div>
+        <div class="pill" id="uiUser">@guest</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="refreshCurrentRoomNow()">Обновить</button>
+        <button type="button" class="btn btn-sm" onclick="openLoginScreen()">Аккаунт</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="sidebar">
+        <div class="tabs-bar">
+          <button type="button" data-t="chats" class="active" onclick="switchTab('chats')">Чаты</button>
+          <button type="button" data-t="earn" onclick="switchTab('earn')">Звёзды/NFT</button>
+          <button type="button" data-t="trade" onclick="switchTab('trade')">Обмен</button>
+          <button type="button" data-t="users" onclick="switchTab('users')">Люди</button>
+          <button type="button" data-t="wallet" onclick="switchTab('wallet')">Кошелёк</button>
+          <button type="button" data-t="admin" onclick="switchTab('admin')">Админ</button>
+        </div>
+
+        <div id="pane-chats" class="chat-list"></div>
+
+        <div id="pane-earn" class="tab-pane hidden">
+          <h3 style="margin-top:0;">Тапалка звёзд</h3>
+          <button type="button" class="btn btn-gold btn-block" style="margin-bottom:8px;" onclick="tapStar()">
+            Нажать <span id="uiTapGain">+1 ⭐</span>
+          </button>
+          <button id="uiUpgradeTap" type="button" class="btn btn-ghost btn-block" style="margin-bottom:14px;" onclick="upgradeTap()">
+            Улучшить клик (30 ⭐)
+          </button>
+          <h3>Магазин NFT</h3>
+          <div id="uiNftShop"></div>
+          <h3>Мои NFT</h3>
+          <div id="uiMyNfts" style="font-size:12.5px;color:#94a3b8;">Пока нет купленных NFT.</div>
+        </div>
+
+        <div id="pane-trade" class="tab-pane hidden">
+          <h3 style="margin-top:0;">P2P Обмен</h3>
+          <input id="inTradePeer" type="text" placeholder="Username собеседника (без @)" />
+          <label style="font-size:12px;color:#94a3b8;">Ваш NFT для обмена</label>
+          <select id="selTradeMyNft"></select>
+          <input id="inTradeStars" type="number" min="0" value="0" placeholder="Отдать ⭐" />
+          <input id="inTradeUsdt" type="number" min="0" step="0.01" value="0" placeholder="Отдать USDT" />
+          <label style="font-size:12px;color:#94a3b8;">Желаемый NFT игрока</label>
+          <select id="selTradeWantNft"></select>
+          <input id="inTradeWantStars" type="number" min="0" value="0" placeholder="Хочу получить ⭐" />
+          <input id="inTradeWantUsdt" type="number" min="0" step="0.01" value="0" placeholder="Хочу получить USDT" />
+          <button type="button" class="btn btn-green btn-block" onclick="sendTradeOffer()">Отправить предложение обмена</button>
+        </div>
+                <div id="pane-users" class="tab-pane hidden">
+          <h3 style="margin-top:0;">Открыть чат по username</h3>
+          <input id="inPeerUser" type="text" placeholder="Введите username (без @)" />
+          <button type="button" class="btn btn-block" style="margin-bottom:14px;" onclick="openChatFromInput()">Открыть чат</button>
+          <div id="uiPeople"></div>
+        </div>
+
+        <div id="pane-wallet" class="tab-pane hidden">
+          <h3 style="margin-top:0;">Кошелёк и NFT</h3>
+          <div style="font-size:12.5px;color:#94a3b8;margin-bottom:10px;">Курс обмена: 100 ⭐ = 1.00 USDT</div>
+          <button type="button" class="btn btn-green btn-block" style="margin-bottom:8px;" onclick="convertStars()">Обменять 100 ⭐ на 1.00 USDT</button>
+          <button type="button" class="btn btn-gold btn-block" onclick="sendLastNft()">Отправить последний NFT в текущий чат</button>
+        </div>
+
+        <div id="pane-admin" class="tab-pane hidden">
+          <h3 style="margin-top:0;">Панель @monk</h3>
+          <div id="uiAdminNote" style="font-size:12.5px;color:#94a3b8;margin-bottom:10px;">Доступно только аккаунту @monk.</div>
+          <input id="inAdmUser" type="text" placeholder="Username игрока (без @)" />
+          <input id="inAdmStars" type="number" value="0" placeholder="Изменить ⭐ (+/-)" />
+          <input id="inAdmUsdt" type="number" step="0.01" value="0" placeholder="Изменить USDT (+/-)" />
+          <button type="button" class="btn btn-block" onclick="applyAdminBalance()">Применить баланс</button>
+        </div>
+      </div>
+
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div>
+            <div id="uiChatTitle" style="font-weight:800;font-size:15px;">SmartMes</div>
+            <div id="uiChatSub" style="font-size:12px;color:#38bdf8;">Войдите в свой аккаунт</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="refreshCurrentRoomNow()">Синхронизировать</button>
+        </div>
+        <div id="uiMsgs" class="messages-box"></div>
+        <div class="composer">
+          <input id="inMsg" type="text" placeholder="Введите сообщение и нажмите Enter..." />
+          <button type="button" class="btn" onclick="sendChatMsg()">Отправить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div id="uiStatus">Статус: запуск...</div>
+      <div>REST: supabase.co/rest/v1/</div>
+    </div>
+  </div>
+  <script>
+  // JS Модуль 1/4 — Конфигурация Supabase REST v1, NFT/фоны и утилиты
+  var MONK_PASS = "kochakdo13";
+  var SUPABASE_REST_URL = "https://butpprfedzioxvdeanla.supabase.co/rest/v1/";
+  var SUPABASE_URL = SUPABASE_REST_URL.replace(/\/rest\/v1\/?$/i, "");
+  var SUPABASE_ANON_KEY = "sb_publishable_X4AytaOv9SFA87Kae_dj9w_THZWE9MH";
+
+  var NFT_ITEMS = [
+    { id: "lol_pop", name: "LOL POP", icon: "🍭", cost: 150, upStars: 25, upUsdt: 0 },
+    { id: "swag_bag", name: "Swag Bag", icon: "🛍️", cost: 300, upStars: 25, upUsdt: 0 },
+    { id: "snoop_dog", name: "Snoop Dogg", icon: "🕶️", cost: 500, upStars: 25, upUsdt: 0 },
+    { id: "plush_pepe", name: "Plush Pepe", icon: "🐸", cost: 2000, upStars: 0, upUsdt: 3 }
+  ];
+
+  var BG_POOL = [
+    { name: "Красный", color: "#dc2626", rarity: "Обычный", weight: 22 },
+    { name: "Зелёный", color: "#16a34a", rarity: "Обычный", weight: 22 },
+    { name: "Жёлтый", color: "#eab308", rarity: "Редкий", weight: 18 },
+    { name: "Бирюзовый", color: "#06b6d4", rarity: "Редкий", weight: 16 },
+    { name: "Берёзовый", color: "#2dd4bf", rarity: "Редкий", weight: 10 },
+    { name: "Фиолетовый", color: "#7c3aed", rarity: "Эпический", weight: 7 },
+    { name: "Чёрный", color: "#09090b", rarity: "Самый редкий", weight: 5 }
+  ];
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function rollBackground(forceBlack) {
+    if (forceBlack) {
+      return { name: "Чёрный", color: "#09090b", rarity: "Самый редкий" };
+    }
+    var total = 0;
+    for (var i = 0; i < BG_POOL.length; i++) total += BG_POOL[i].weight;
+    var r = Math.random() * total;
+    var acc = 0;
+    for (var j = 0; j < BG_POOL.length; j++) {
+      acc += BG_POOL[j].weight;
+      if (r <= acc) {
+        return { name: BG_POOL[j].name, color: BG_POOL[j].color, rarity: BG_POOL[j].rarity };
+      }
+    }
+    return { name: "Красный", color: "#dc2626", rarity: "Обычный" };
+  }
+
+  var appState = {
+    activeAccount: null,
+    accounts: {}
+  };
+
+  function setStatusLine(txt) {
+    var el = document.getElementById("uiStatus");
+    if (el) el.textContent = "Статус: " + txt;
+  }
+
+  function makePassCode(p) {
+    var s = String(p || "");
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    return String(h);
+  }
+
+  function randNum() {
+    return Math.floor(1 + Math.random() * 999);
+  }
+
+  function clockNow() {
+    var d = new Date();
+    var hh = d.getHours();
+    var mm = d.getMinutes();
+    return (hh < 10 ? "0" + hh : hh) + ":" + (mm < 10 ? "0" + mm : mm);
+  }
+
+  function currentAcc() {
+    if (!appState.activeAccount) return null;
+    return appState.accounts[appState.activeAccount] || null;
+  }
+
+  function saveState() {
+    try {
+      var json = JSON.stringify(appState);
+      try { window.name = "SMARTMES_STATE:" + json; } catch (e1) {}
+      try {
+        if (window.location.protocol !== "content:" && window.localStorage) {
+          window.localStorage.setItem("smartmes_clean_v13", json);
+        }
+      } catch (e2) {}
+    } catch (e0) {}
+  }
+
+  function loadState() {
+    try {
+      var raw = "";
+      if (window.location.protocol !== "content:" && window.localStorage) {
+        try { raw = window.localStorage.getItem("smartmes_clean_v13") || ""; } catch (e1) {}
+      }
+      if (!raw) {
+        try {
+          if (window.name && window.name.indexOf("SMARTMES_STATE:") === 0) {
+            raw = window.name.slice(15);
+          }
+        } catch (e2) {}
+      }
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          appState.activeAccount = parsed.activeAccount || null;
+          if (parsed.accounts && typeof parsed.accounts === "object") {
+            for (var k in parsed.accounts) {
+              if (parsed.accounts.hasOwnProperty(k)) {
+                appState.accounts[k] = parsed.accounts[k];
+              }
+            }
+          }
+        }
+      }
+    } catch (e0) {}
+  }
+</script>
+<script>
+  // JS Модуль 2/4 — Supabase REST API и анти-дубль синхронизация комнат
+  function sbRestEndpoint(pathAndQuery) {
+    var base = String(SUPABASE_REST_URL || "").trim();
+    if (!base) {
+      base = String(SUPABASE_URL || "").replace(/\/+$/, "") + "/rest/v1/";
+    }
+    if (!/\/rest\/v1\/?$/i.test(base)) {
+      base = base.replace(/\/+$/, "") + "/rest/v1/";
+    } else if (!/\/$/.test(base)) {
+      base += "/";
+    }
+    return base + String(pathAndQuery || "").replace(/^\/+/, "");
+  }
+
+  function sbHeaders(extra) {
+    var h = {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY
+    };
+    if (extra) {
+      for (var k in extra) {
+        if (extra.hasOwnProperty(k)) h[k] = extra[k];
+      }
+    }
+    return h;
+  }
+
+  function pairRoomKey(u1, u2) {
+    var a = String(u1 || "").toLowerCase();
+    var b = String(u2 || "").toLowerCase();
+    return a < b ? (a + "__" + b) : (b + "__" + a);
+  }
+
+  function cloudConfigured() {
+    return sbRestEndpoint("").indexOf("https://") === 0 && String(SUPABASE_ANON_KEY || "").length > 20;
+  }
+
+  function pushProfileToCloud(acc) {
+    if (!cloudConfigured() || !acc || !acc.username) return Promise.resolve();
+    var url = sbRestEndpoint("profiles?on_conflict=username");
+    var row = [{
+      username: acc.username,
+      nickname: acc.nickname || acc.username,
+      pass_hash: acc.passCode || "",
+      stars: Number(acc.stars || 0),
+      usdt: Number(Number(acc.usdt || 0).toFixed(2)),
+      tap: Number(acc.tap || 1),
+      nfts_json: JSON.stringify(acc.nfts || []),
+      updated_at: new Date().toISOString()
+    }];
+    return fetch(url, {
+      method: "POST",
+      headers: sbHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify(row)
+    }).then(function (r) {
+      if (!r.ok) {
+        var fallbackRow = [{
+          username: acc.username,
+          nickname: acc.nickname || acc.username,
+          stars: Number(acc.stars || 0),
+          usdt: Number(Number(acc.usdt || 0).toFixed(2)),
+          tap: Number(acc.tap || 1),
+          nfts_json: JSON.stringify(acc.nfts || []),
+          updated_at: new Date().toISOString()
+        }];
+        return fetch(url, {
+          method: "POST",
+          headers: sbHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          }),
+          body: JSON.stringify(fallbackRow)
+        });
+      }
+      return r;
+    }).catch(function () {});
+  }
+
+  function pullProfilesFromCloud() {
+    if (!cloudConfigured()) return Promise.resolve([]);
+    var url = sbRestEndpoint("profiles?select=*");
+    return fetch(url, { method: "GET", headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return [];
+        for (var i = 0; i < rows.length; i++) {
+          var p = rows[i];
+          if (!p || !p.username) continue;
+          var u = String(p.username).toLowerCase();
+          var parsedNfts = [];
+          try { parsedNfts = JSON.parse(p.nfts_json || "[]"); } catch (e) { parsedNfts = []; }
+          var cloudHash = String(p.pass_hash || "");
+
+          if (!appState.accounts[u]) {
+            appState.accounts[u] = {
+              username: u,
+              nickname: p.nickname || u,
+              passCode: cloudHash,
+              stars: Number(p.stars || 0),
+              usdt: Number(p.usdt || 0),
+              tap: Number(p.tap || 1),
+              nfts: Array.isArray(parsedNfts) ? parsedNfts : [],
+              currentPeer: null,
+              chats: {}
+            };
+          } else {
+            if (cloudHash) appState.accounts[u].passCode = cloudHash;
+            if (u !== appState.activeAccount) {
+              appState.accounts[u].nickname = p.nickname || appState.accounts[u].nickname;
+              appState.accounts[u].stars = Number(p.stars || 0);
+              appState.accounts[u].usdt = Number(p.usdt || 0);
+              appState.accounts[u].tap = Number(p.tap || 1);
+              appState.accounts[u].nfts = Array.isArray(parsedNfts) ? parsedNfts : [];
+            }
+          }
+        }
+        saveState();
+        renderUI();
+        return rows;
+      })
+      .catch(function () { return []; });
+  }
+
+  function fetchSingleProfile(username) {
+    var u = String(username || "").replace(/^@+|\s+/g, "").toLowerCase();
+    if (!cloudConfigured() || !u) return Promise.resolve(null);
+    var url = sbRestEndpoint("profiles?username=eq." + encodeURIComponent(u) + "&select=*");
+    return fetch(url, { method: "GET", headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || rows.length === 0) return null;
+        var p = rows[0];
+        var parsedNfts = [];
+        try { parsedNfts = JSON.parse(p.nfts_json || "[]"); } catch (e) { parsedNfts = []; }
+        var existing = appState.accounts[u];
+        var acc = {
+          username: u,
+          nickname: p.nickname || u,
+          passCode: String(p.pass_hash || (existing && existing.passCode) || ""),
+          stars: Number(p.stars || 0),
+          usdt: Number(p.usdt || 0),
+          tap: Number(p.tap || 1),
+          nfts: Array.isArray(parsedNfts) ? parsedNfts : [],
+          currentPeer: existing ? existing.currentPeer : null,
+          chats: existing ? (existing.chats || {}) : {}
+        };
+        appState.accounts[u] = acc;
+        saveState();
+        return acc;
+      })
+      .catch(function () { return null; });
+  }
+
+  function pushMessageToCloud(fromUser, toUser, text, bgColor, timeStr, clientId) {
+    if (!cloudConfigured()) return Promise.resolve(false);
+    var url = sbRestEndpoint("messages");
+    var encodedText = clientId ? ("[cid:" + clientId + "] " + text) : text;
+    var payload = [{
+      room_key: pairRoomKey(fromUser, toUser),
+      from_user: fromUser,
+      to_user: toUser,
+      body_text: encodedText,
+      bg_color: bgColor || "",
+      msg_time: timeStr
+    }];
+    return fetch(url, {
+      method: "POST",
+      headers: sbHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      }),
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) {
+        setStatusLine("ошибка доставки в облако (" + r.status + ")");
+        return false;
+      }
+      setStatusLine("доставлено в облако -> @" + toUser);
+      return true;
+    }).catch(function () {
+      setStatusLine("нет связи с облаком при отправке");
+      return false;
+    });
+  }
+
+  function pushTradeToCloud(tr, timeStr) {
+    if (!cloudConfigured() || !tr) return Promise.resolve(false);
+    var url = sbRestEndpoint("trades?on_conflict=trade_id");
+    var row = [{
+      trade_id: tr.id,
+      room_key: pairRoomKey(tr.from, tr.to),
+      from_user: tr.from,
+      to_user: tr.to,
+      status: tr.status || "pending",
+      payload_json: JSON.stringify(tr),
+      msg_time: timeStr || clockNow()
+    }];
+    return fetch(url, {
+      method: "POST",
+      headers: sbHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify(row)
+    }).then(function (r) {
+      if (!r.ok) {
+        setStatusLine("ошибка сохранения обмена в облако (" + r.status + ")");
+        return false;
+      }
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  function parseCloudMessageBody(rawText) {
+    var s = String(rawText || "");
+    var m = s.match(/^\[cid:([a-zA-Z0-9_-]+)\]\s*/);
+    if (m) {
+      return { clientId: m[1], text: s.slice(m[0].length) };
+    }
+    return { clientId: "", text: s };
+  }
+
+  function syncRoomFromCloud(me, peer) {
+    if (!cloudConfigured() || !me || !peer) return Promise.resolve();
+    var room = encodeURIComponent(pairRoomKey(me.username, peer));
+    var msgUrl = sbRestEndpoint("messages?room_key=eq." + room + "&order=id.asc");
+    var trUrl = sbRestEndpoint("trades?room_key=eq." + room + "&order=created_at.asc");
+
+    return Promise.all([
+      fetch(msgUrl, { method: "GET", headers: sbHeaders() }).then(function (r) { return r.ok ? r.json() : []; }),
+      fetch(trUrl, { method: "GET", headers: sbHeaders() }).then(function (r) { return r.ok ? r.json() : []; })
+    ]).then(function (res) {
+      var msgRows = Array.isArray(res[0]) ? res[0] : [];
+      var trRows = Array.isArray(res[1]) ? res[1] : [];
+      var combined = [];
+      var seenCloudCids = {};
+
+      for (var i = 0; i < msgRows.length; i++) {
+        var row = msgRows[i];
+        var parsed = parseCloudMessageBody(row.body_text);
+        if (parsed.clientId) seenCloudCids[parsed.clientId] = true;
+        combined.push({
+          cid: parsed.clientId || ("cloud_msg_" + (row.id || i)),
+          from: row.from_user,
+          text: parsed.text,
+          time: row.msg_time || "",
+          bg: row.bg_color || "",
+          trade: null
+        });
+      }
+
+      for (var j = 0; j < trRows.length; j++) {
+        var trow = trRows[j];
+        var trObj = null;
+        try { trObj = JSON.parse(trow.payload_json); } catch (e) { trObj = null; }
+        if (trObj) {
+          trObj.status = trow.status || trObj.status || "pending";
+          var summary = "Предложение обмена: " +
+            (trObj.offerNftLabel ? trObj.offerNftLabel + " " : "") +
+            (trObj.offerStars > 0 ? trObj.offerStars + " ⭐ " : "") +
+            (trObj.offerUsdt > 0 ? Number(trObj.offerUsdt).toFixed(2) + " USDT " : "") +
+            "на " +
+            (trObj.wantNftLabel ? trObj.wantNftLabel + " " : "") +
+            (trObj.wantStars > 0 ? trObj.wantStars + " ⭐ " : "") +
+            (trObj.wantUsdt > 0 ? Number(trObj.wantUsdt).toFixed(2) + " USDT" : "");
+          combined.push({
+            cid: "trade_" + (trObj.id || j),
+            from: trObj.from,
+            text: summary,
+            time: trow.msg_time || "",
+            bg: "",
+            trade: trObj
+          });
+        }
+      }
+
+      var localArr = Array.isArray(me.chats[peer]) ? me.chats[peer] : [];
+      var nowTs = Date.now();
+      for (var l = 0; l < localArr.length; l++) {
+        var loc = localArr[l];
+        if (!loc || loc.trade) continue;
+        if (loc.cid && seenCloudCids[loc.cid]) continue;
+        if (loc.sentAt && (nowTs - Number(loc.sentAt)) < 15000) {
+          combined.push(loc);
+        }
+      }
+
+      me.chats[peer] = combined;
+      if (appState.accounts[peer]) {
+        appState.accounts[peer].chats[me.username] = combined;
+      }
+      saveState();
+      renderUI();
+    }).catch(function () {});
+  }
+</script>
+<script>
+  // JS Модуль 3/4 — Авторизация, вкладки, открытие чатов, отправка по Enter и синхронизация
+  function openLoginScreen() {
+    document.getElementById("inPass").value = "";
+    document.getElementById("authErr").textContent = "";
+    var scr = document.getElementById("authScreen");
+    scr.className = "";
+    scr.style.display = "flex";
+    setStatusLine("окно входа и регистрации");
+  }
+
+  function readAuthFields() {
+    var nick = String(document.getElementById("inNick").value || "").replace(/^\s+|\s+$/g, "");
+    var user = String(document.getElementById("inUser").value || "").replace(/^@+|\s+/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
+    var pass = String(document.getElementById("inPass").value || "");
+    return { nick: nick, user: user, pass: pass };
+  }
+
+  function finishAuthSession(user) {
+    appState.activeAccount = user;
+    var scr = document.getElementById("authScreen");
+    if (scr) {
+      scr.style.display = "none";
+      scr.className = "hidden";
+    }
+    if (appState.accounts[user]) {
+      pushProfileToCloud(appState.accounts[user]).then(function () {
+        pullProfilesFromCloud();
+      });
+    }
+    renderUI();
+    saveState();
+  }
+
+  function doSmartMesLogin() {
+    var f = readAuthFields();
+    var err = document.getElementById("authErr");
+
+    if (f.user.length < 2) { err.textContent = "Введите username (минимум 2 символа)."; return; }
+    if (f.pass.length < 4) { err.textContent = "Введите пароль (минимум 4 символа)."; return; }
+
+    if (f.user === "monk") {
+      if (f.pass !== MONK_PASS) {
+        err.textContent = "Неверный пароль.";
+        return;
+      }
+      var existingMonk = appState.accounts.monk;
+      appState.accounts.monk = {
+        username: "monk",
+        nickname: f.nick || (existingMonk && existingMonk.nickname) || "Monk",
+        passCode: makePassCode(f.pass),
+        stars: existingMonk ? Number(existingMonk.stars || 500) : 500,
+        usdt: existingMonk ? Number(existingMonk.usdt || 50) : 50,
+        tap: existingMonk ? Number(existingMonk.tap || 1) : 1,
+        nfts: existingMonk ? (existingMonk.nfts || []) : [],
+        currentPeer: existingMonk ? existingMonk.currentPeer : null,
+        chats: existingMonk ? (existingMonk.chats || {}) : {}
+      };
+      err.textContent = "";
+      finishAuthSession("monk");
+      setStatusLine("вход выполнен: @monk");
+      return;
+    }
+
+    err.textContent = "Проверка аккаунта в облаке...";
+    fetchSingleProfile(f.user).then(function (acc) {
+      if (!acc) {
+        err.textContent = "Реальный аккаунт @" + f.user + " не найден. Нажмите «Зарегистрироваться».";
+        return;
+      }
+      var code = makePassCode(f.pass);
+      if (acc.passCode && acc.passCode !== code) {
+        err.textContent = "Неверный пароль для @" + f.user + ".";
+        return;
+      }
+      acc.passCode = code;
+      if (f.nick) acc.nickname = f.nick;
+      err.textContent = "";
+      finishAuthSession(f.user);
+      setStatusLine("вход выполнен: @" + f.user);
+    });
+  }
+
+  function doSmartMesRegister() {
+    var f = readAuthFields();
+    var err = document.getElementById("authErr");
+
+    if (!f.nick) { err.textContent = "Введите никнейм."; return; }
+    if (f.user.length < 2) { err.textContent = "Введите username (минимум 2 символа)."; return; }
+    if (f.pass.length < 4) { err.textContent = "Придумайте пароль (минимум 4 символа)."; return; }
+
+    if (f.user === "monk") {
+      if (f.pass !== MONK_PASS) {
+        err.textContent = "Неверный пароль.";
+        return;
+      }
+      appState.accounts.monk = {
+        username: "monk",
+        nickname: f.nick,
+        passCode: makePassCode(f.pass),
+        stars: 500,
+        usdt: 50,
+        tap: 1,
+        nfts: [],
+        currentPeer: null,
+        chats: {}
+      };
+      err.textContent = "";
+      finishAuthSession("monk");
+      setStatusLine("вход выполнен: @monk");
+      return;
+    }
+
+    err.textContent = "Проверяем доступность @" + f.user + "...";
+    fetchSingleProfile(f.user).then(function (existing) {
+      if (existing) {
+        err.textContent = "Этот username уже занят реальным игроком. Нажмите «Войти».";
+        return;
+      }
+      appState.accounts[f.user] = {
+        username: f.user,
+        nickname: f.nick,
+        passCode: makePassCode(f.pass),
+        stars: 100,
+        usdt: 10,
+        tap: 1,
+        nfts: [],
+        currentPeer: null,
+        chats: {}
+      };
+      err.textContent = "";
+      finishAuthSession(f.user);
+      setStatusLine("регистрация выполнена: @" + f.user);
+    });
+  }
+
+  window.doSmartMesLogin = doSmartMesLogin;
+  window.doSmartMesRegister = doSmartMesRegister;
+
+  var btnLoginEl = document.getElementById("btnLoginAcc");
+  var btnRegEl = document.getElementById("btnRegisterAcc");
+  if (btnLoginEl) {
+    btnLoginEl.onclick = doSmartMesLogin;
+    btnLoginEl.addEventListener("click", doSmartMesLogin, false);
+  }
+  if (btnRegEl) {
+    btnRegEl.onclick = doSmartMesRegister;
+    btnRegEl.addEventListener("click", doSmartMesRegister, false);
+  }
+
+  function switchTab(name) {
+    var btns = document.querySelectorAll(".tabs-bar button");
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute("data-t") === name) btns[i].className = "active";
+      else btns[i].className = "";
+    }
+    var panes = ["chats", "earn", "trade", "users", "wallet", "admin"];
+    for (var j = 0; j < panes.length; j++) {
+      var el = document.getElementById("pane-" + panes[j]);
+      if (!el) continue;
+      if (panes[j] === name) el.className = (panes[j] === "chats" ? "chat-list" : "tab-pane");
+      else el.className = (panes[j] === "chats" ? "chat-list hidden" : "tab-pane hidden");
+    }
+    if (name === "trade") {
+      pullProfilesFromCloud().then(function () { fillTradeSelects(); });
+    }
+    if (name === "users" || name === "chats") {
+      pullProfilesFromCloud();
+    }
+  }
+
+  function openRealPeerChat(me, rawPeer) {
+    var peer = String(rawPeer || "").replace(/^@+|\s+/g, "").toLowerCase();
+    if (!me || !peer) return Promise.resolve(null);
+    if (peer === me.username) {
+      setStatusLine("нельзя открыть чат с самим собой");
+      return Promise.resolve(null);
+    }
+    setStatusLine("поиск @" + peer + "...");
+    return fetchSingleProfile(peer).then(function (acc) {
+      if (!acc && !appState.accounts[peer]) {
+        setStatusLine("пользователь @" + peer + " ещё не зарегистрирован");
+        return null;
+      }
+      if (!me.chats[peer]) me.chats[peer] = [];
+      if (appState.accounts[peer] && !appState.accounts[peer].chats[me.username]) {
+        appState.accounts[peer].chats[me.username] = [];
+      }
+      me.currentPeer = peer;
+      syncRoomFromCloud(me, peer);
+      saveState();
+      switchTab("chats");
+      renderUI();
+      setStatusLine("чат с @" + peer);
+      return peer;
+    });
+  }
+
+  function openChatFromInput() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    var inp = document.getElementById("inPeerUser");
+    var raw = inp.value;
+    openRealPeerChat(me, raw).then(function (peer) {
+      if (peer) inp.value = "";
+    });
+  }
+
+  function openSpecificPeer(peerUsername) {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    openRealPeerChat(me, peerUsername);
+  }
+
+  function refreshCurrentRoomNow() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    setStatusLine("обновление чатов из облака...");
+    pullProfilesFromCloud();
+    if (me.currentPeer) {
+      syncRoomFromCloud(me, me.currentPeer);
+    }
+  }
+
+  function sendChatMsg() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    var peer = me.currentPeer;
+    if (!peer) { setStatusLine("выберите собеседника"); return; }
+    var inp = document.getElementById("inMsg");
+    var text = String(inp.value || "").replace(/^\s+|\s+$/g, "");
+    if (!text) return;
+    var t = clockNow();
+    var cid = "m_" + Date.now() + "_" + randNum();
+    var msgObj = {
+      cid: cid,
+      sentAt: Date.now(),
+      from: me.username,
+      text: text,
+      time: t,
+      bg: ""
+    };
+    if (!me.chats[peer]) me.chats[peer] = [];
+    me.chats[peer].push(msgObj);
+    if (appState.accounts[peer]) {
+      if (!appState.accounts[peer].chats[me.username]) appState.accounts[peer].chats[me.username] = [];
+      appState.accounts[peer].chats[me.username].push(msgObj);
+    }
+    inp.value = "";
+    saveState();
+    renderUI();
+    setStatusLine("отправка @" + peer + "...");
+    pushMessageToCloud(me.username, peer, text, "", t, cid).then(function (ok) {
+      if (ok) syncRoomFromCloud(me, peer);
+    });
+  }
+
+  var msgInputEl = document.getElementById("inMsg");
+  if (msgInputEl) {
+    msgInputEl.addEventListener("keydown", function (e) {
+      if (e && e.key === "Enter") {
+        e.preventDefault();
+        sendChatMsg();
+      }
+    }, false);
+  }
+</script>
+<script>
+  // JS Модуль 4/4A — Звёзды, NFT и P2P-обмены
+  function tapStar() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    var gain = Number(me.tap || 1);
+    me.stars = Number(me.stars || 0) + gain;
+    pushProfileToCloud(me);
+    saveState();
+    renderUI();
+    setStatusLine("+" + gain + " ⭐");
+  }
+
+  function upgradeTap() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    var cost = 30 * Number(me.tap || 1);
+    if (Number(me.stars || 0) < cost) { setStatusLine("нужно " + cost + " ⭐"); return; }
+    me.stars -= cost;
+    me.tap = Number(me.tap || 1) + 1;
+    pushProfileToCloud(me);
+    saveState();
+    renderUI();
+    setStatusLine("клик +" + me.tap + " ⭐");
+  }
+
+  function buyNft(id) {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    var item = null;
+    for (var i = 0; i < NFT_ITEMS.length; i++) {
+      if (NFT_ITEMS[i].id === id) item = NFT_ITEMS[i];
+    }
+    if (!item) return;
+    if (Number(me.stars || 0) < item.cost) { setStatusLine("не хватает звёзд"); return; }
+    me.stars -= item.cost;
+    var num = randNum();
+    var bgObj = rollBackground(false);
+    me.nfts.push({
+      uid: item.id + "_" + Date.now() + "_" + randNum(),
+      id: item.id,
+      name: item.name,
+      icon: item.icon,
+      num: num,
+      bg: bgObj.color,
+      bgName: bgObj.name,
+      rarity: bgObj.rarity,
+      lvl: 1
+    });
+    pushProfileToCloud(me);
+    saveState();
+    renderUI();
+    setStatusLine("куплен " + item.name + " #" + num + " (" + bgObj.name + ")");
+  }
+
+  function upgradeNft(uid) {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    var owned = null;
+    for (var j = 0; j < me.nfts.length; j++) {
+      if (me.nfts[j].uid === uid || me.nfts[j].id === uid) {
+        owned = me.nfts[j];
+        break;
+      }
+    }
+    if (!owned) return;
+    var item = null;
+    for (var i = 0; i < NFT_ITEMS.length; i++) {
+      if (NFT_ITEMS[i].id === owned.id) item = NFT_ITEMS[i];
+    }
+    var needStars = item ? Number(item.upStars || 0) : 25;
+    var needUsdt = item ? Number(item.upUsdt || 0) : 0;
+
+    if (Number(me.stars || 0) < needStars) { setStatusLine("нужно " + needStars + " ⭐"); return; }
+    if (Number(me.usdt || 0) < needUsdt) { setStatusLine("нужно " + needUsdt.toFixed(2) + " USDT"); return; }
+
+    me.stars -= needStars;
+    me.usdt = Number((Number(me.usdt || 0) - needUsdt).toFixed(2));
+    owned.lvl = Number(owned.lvl || 1) + 1;
+    var bgObj = rollBackground(owned.lvl >= 5 && Math.random() < 0.35);
+    owned.bg = bgObj.color;
+    owned.bgName = bgObj.name;
+    owned.rarity = bgObj.rarity;
+    owned.num = randNum();
+    pushProfileToCloud(me);
+    saveState();
+    renderUI();
+    setStatusLine("улучшен " + owned.name + " #" + owned.num + " (" + bgObj.name + ")");
+  }
+
+  function fillTradeSelects() {
+    var me = currentAcc();
+    var mySel = document.getElementById("selTradeMyNft");
+    var wantSel = document.getElementById("selTradeWantNft");
+    if (!mySel || !wantSel) return;
+
+    var myOpts = "<option value=''>-- Без NFT --</option>";
+    if (me && me.nfts) {
+      for (var i = 0; i < me.nfts.length; i++) {
+        var g = me.nfts[i];
+        myOpts += "<option value='" + esc(g.uid) + "'>" + esc(g.icon + " " + g.name + " #" + g.num + " (" + (g.bgName || "Фон") + ", Ур." + g.lvl + ")") + "</option>";
+      }
+    }
+    mySel.innerHTML = myOpts;
+
+    var wantOpts = "<option value=''>-- Без NFT --</option>";
+    for (var k in appState.accounts) {
+      if (!appState.accounts.hasOwnProperty(k)) continue;
+      if (me && k === me.username) continue;
+      var u = appState.accounts[k];
+      if (!u.nfts) continue;
+      for (var j = 0; j < u.nfts.length; j++) {
+        var ug = u.nfts[j];
+        wantOpts += "<option value='" + esc(k + "|" + ug.uid) + "'>" + esc("@" + k + ": " + ug.icon + " " + ug.name + " #" + ug.num + " (" + (ug.bgName || "Фон") + ")") + "</option>";
+      }
+    }
+    wantSel.innerHTML = wantOpts;
+
+    var peerInp = document.getElementById("inTradePeer");
+    if (peerInp && !peerInp.value && me && me.currentPeer) {
+      peerInp.value = me.currentPeer;
+    }
+  }
+
+  function sendTradeOffer() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    var rawPeer = document.getElementById("inTradePeer").value;
+    openRealPeerChat(me, rawPeer).then(function (peer) {
+      if (!peer) return;
+
+      var offerStars = Math.max(0, parseInt(document.getElementById("inTradeStars").value, 10) || 0);
+      var offerUsdt = Math.max(0, Number((parseFloat(document.getElementById("inTradeUsdt").value) || 0).toFixed(2)));
+      var wantStars = Math.max(0, parseInt(document.getElementById("inTradeWantStars").value, 10) || 0);
+      var wantUsdt = Math.max(0, Number((parseFloat(document.getElementById("inTradeWantUsdt").value) || 0).toFixed(2)));
+
+      var myNftUid = document.getElementById("selTradeMyNft").value;
+      var wantRaw = document.getElementById("selTradeWantNft").value;
+
+      if (Number(me.stars || 0) < offerStars) { setStatusLine("не хватает своих звёзд ⭐"); return; }
+      if (Number(me.usdt || 0) < offerUsdt) { setStatusLine("не хватает своего USDT"); return; }
+
+      var offerNft = null;
+      if (myNftUid) {
+        for (var i = 0; i < me.nfts.length; i++) {
+          if (me.nfts[i].uid === myNftUid) { offerNft = me.nfts[i]; break; }
+        }
+      }
+
+      var wantNft = null;
+      if (wantRaw && wantRaw.indexOf("|") > -1) {
+        var parts = wantRaw.split("|");
+        var ownerAcc = appState.accounts[parts[0]];
+        if (ownerAcc && ownerAcc.nfts) {
+          for (var j = 0; j < ownerAcc.nfts.length; j++) {
+            if (ownerAcc.nfts[j].uid === parts[1]) { wantNft = ownerAcc.nfts[j]; break; }
+          }
+        }
+      }
+
+      if (!offerNft && offerStars <= 0 && offerUsdt <= 0 && !wantNft && wantStars <= 0 && wantUsdt <= 0) {
+        setStatusLine("выберите хотя бы одно условие обмена");
+        return;
+      }
+
+      var tradeObj = {
+        id: "tr_" + Date.now() + "_" + randNum(),
+        status: "pending",
+        from: me.username,
+        to: peer,
+        offerStars: offerStars,
+        offerUsdt: offerUsdt,
+        offerNftUid: offerNft ? offerNft.uid : "",
+        offerNftLabel: offerNft ? (offerNft.icon + " " + offerNft.name + " #" + offerNft.num + " [" + (offerNft.bgName || "") + "]") : "",
+        wantStars: wantStars,
+        wantUsdt: wantUsdt,
+        wantNftUid: wantNft ? wantNft.uid : "",
+        wantNftLabel: wantNft ? (wantNft.icon + " " + wantNft.name + " #" + wantNft.num + " [" + (wantNft.bgName || "") + "]") : ""
+      };
+
+      var t = clockNow();
+      var summary = "Предложение обмена: " +
+        (offerNft ? offerNft.icon + " " + offerNft.name + " #" + offerNft.num + " " : "") +
+        (offerStars > 0 ? offerStars + " ⭐ " : "") +
+        (offerUsdt > 0 ? offerUsdt.toFixed(2) + " USDT " : "") +
+        "на " +
+        (wantNft ? wantNft.icon + " " + wantNft.name + " #" + wantNft.num + " " : "") +
+        (wantStars > 0 ? wantStars + " ⭐ " : "") +
+        (wantUsdt > 0 ? wantUsdt.toFixed(2) + " USDT" : "");
+
+      if (!me.chats[peer]) me.chats[peer] = [];
+      me.chats[peer].push({ cid: "trade_" + tradeObj.id, from: me.username, text: summary, time: t, bg: "", trade: tradeObj });
+      if (appState.accounts[peer]) {
+        if (!appState.accounts[peer].chats[me.username]) appState.accounts[peer].chats[me.username] = [];
+        appState.accounts[peer].chats[me.username].push({ cid: "trade_" + tradeObj.id, from: me.username, text: summary, time: t, bg: "", trade: tradeObj });
+      }
+      pushTradeToCloud(tradeObj, t);
+
+      document.getElementById("inTradeStars").value = "0";
+      document.getElementById("inTradeUsdt").value = "0";
+      document.getElementById("inTradeWantStars").value = "0";
+      document.getElementById("inTradeWantUsdt").value = "0";
+
+      saveState();
+      switchTab("chats");
+      renderUI();
+      setStatusLine("обмен отправлен @" + peer);
+    });
+  }
+
+  function findTradeById(tradeId) {
+    for (var u in appState.accounts) {
+      if (!appState.accounts.hasOwnProperty(u)) continue;
+      var chats = appState.accounts[u].chats || {};
+      for (var p in chats) {
+        if (!chats.hasOwnProperty(p)) continue;
+        var arr = chats[p] || [];
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i].trade && arr[i].trade.id === tradeId) {
+            return arr[i].trade;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function moveNftBetweenAccs(fromAcc, toAcc, nftUid) {
+    if (!nftUid || !fromAcc || !toAcc || !fromAcc.nfts) return false;
+    for (var i = 0; i < fromAcc.nfts.length; i++) {
+      if (fromAcc.nfts[i].uid === nftUid) {
+        var moved = fromAcc.nfts.splice(i, 1)[0];
+        toAcc.nfts.push(moved);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function acceptTrade(tradeId) {
+    var me = currentAcc();
+    var tr = findTradeById(tradeId);
+    if (!me || !tr || tr.status !== "pending") return;
+    if (me.username !== tr.to) { setStatusLine("принять обмен может только получатель @" + tr.to); return; }
+
+    fetchSingleProfile(tr.from).then(function (sender) {
+      if (!sender) { setStatusLine("отправитель не найден"); return; }
+
+      if (Number(sender.stars || 0) < tr.offerStars || Number(sender.usdt || 0) < tr.offerUsdt) {
+        setStatusLine("у отправителя не хватает средств");
+        return;
+      }
+      if (Number(me.stars || 0) < tr.wantStars || Number(me.usdt || 0) < tr.wantUsdt) {
+        setStatusLine("у вас не хватает звёзд или USDT");
+        return;
+      }
+      if (tr.offerNftUid) {
+        var hasOffer = false;
+        for (var a = 0; a < sender.nfts.length; a++) if (sender.nfts[a].uid === tr.offerNftUid) hasOffer = true;
+        if (!hasOffer) { setStatusLine("у отправителя уже нет этого NFT"); return; }
+      }
+      if (tr.wantNftUid) {
+        var hasWant = false;
+        for (var b = 0; b < me.nfts.length; b++) if (me.nfts[b].uid === tr.wantNftUid) hasWant = true;
+        if (!hasWant) { setStatusLine("у вас нет запрашиваемого NFT"); return; }
+      }
+
+      sender.stars = Number(sender.stars || 0) - tr.offerStars + tr.wantStars;
+      me.stars = Number(me.stars || 0) - tr.wantStars + tr.offerStars;
+
+      sender.usdt = Number((Number(sender.usdt || 0) - tr.offerUsdt + tr.wantUsdt).toFixed(2));
+      me.usdt = Number((Number(me.usdt || 0) - tr.wantUsdt + tr.offerUsdt).toFixed(2));
+
+      if (tr.offerNftUid) moveNftBetweenAccs(sender, me, tr.offerNftUid);
+      if (tr.wantNftUid) moveNftBetweenAccs(me, sender, tr.wantNftUid);
+
+      tr.status = "accepted";
+      Promise.all([pushProfileToCloud(me), pushProfileToCloud(sender)]).then(function () {
+        pushTradeToCloud(tr, clockNow());
+        saveState();
+        renderUI();
+        setStatusLine("обмен принят!");
+      });
+    });
+  }
+
+  function declineTrade(tradeId) {
+    var me = currentAcc();
+    var tr = findTradeById(tradeId);
+    if (!me || !tr || tr.status !== "pending") return;
+    if (me.username !== tr.to && me.username !== tr.from) return;
+    tr.status = "declined";
+    pushTradeToCloud(tr, clockNow());
+    saveState();
+    renderUI();
+    setStatusLine("обмен отклонён");
+  }
+</script>
+<script>
+  // JS Модуль 4/4B — Кошелёк USDT, отправка NFT и админка @monk
+  function convertStars() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    if (Number(me.stars || 0) < 100) { setStatusLine("нужно 100 ⭐"); return; }
+    me.stars -= 100;
+    me.usdt = Number((Number(me.usdt || 0) + 1).toFixed(2));
+    pushProfileToCloud(me);
+    saveState();
+    renderUI();
+    setStatusLine("100 ⭐ -> +1.00 USDT");
+  }
+
+  function sendLastNft() {
+    var me = currentAcc();
+    if (!me) { setStatusLine("сначала войдите в аккаунт"); return; }
+    if (!me.currentPeer) { setStatusLine("откройте чат с собеседником"); return; }
+    if (!me.nfts || me.nfts.length === 0) { setStatusLine("сначала купите NFT"); return; }
+    var gift = me.nfts[me.nfts.length - 1];
+    var text = gift.icon + " NFT: " + gift.name + " • #" + gift.num + " • " + (gift.bgName || "") + " • Ур." + gift.lvl;
+    var t = clockNow();
+    var cid = "nft_" + Date.now() + "_" + randNum();
+    var msgObj = { cid: cid, sentAt: Date.now(), from: me.username, text: text, time: t, bg: gift.bg };
+    if (!me.chats[me.currentPeer]) me.chats[me.currentPeer] = [];
+    me.chats[me.currentPeer].push(msgObj);
+    if (appState.accounts[me.currentPeer]) {
+      if (!appState.accounts[me.currentPeer].chats[me.username]) appState.accounts[me.currentPeer].chats[me.username] = [];
+      appState.accounts[me.currentPeer].chats[me.username].push(msgObj);
+    }
+    pushMessageToCloud(me.username, me.currentPeer, text, gift.bg, t, cid);
+    saveState();
+    switchTab("chats");
+    renderUI();
+    setStatusLine("NFT отправлен @" + me.currentPeer);
+  }
+
+  function applyAdminBalance() {
+    var me = currentAcc();
+    if (!me || me.username !== "monk") { setStatusLine("доступно только @monk"); return; }
+    var target = String(document.getElementById("inAdmUser").value || "").replace(/^@+|\s+/g, "").toLowerCase();
+    var ds = parseInt(document.getElementById("inAdmStars").value, 10) || 0;
+    var du = parseFloat(document.getElementById("inAdmUsdt").value) || 0;
+    if (!target) { setStatusLine("укажите username"); return; }
+    fetchSingleProfile(target).then(function (acc) {
+      if (!acc) { setStatusLine("пользователь @" + target + " не найден в облаке"); return; }
+      acc.stars = Math.max(0, Number(acc.stars || 0) + ds);
+      acc.usdt = Math.max(0, Number((Number(acc.usdt || 0) + du).toFixed(2)));
+      pushProfileToCloud(acc).then(function () {
+        saveState();
+        renderUI();
+        setStatusLine("баланс @" + target + " обновлён");
+      });
+    });
+  }
+</script>
+<script>
+  // JS Модуль 4/4C — Рендер интерфейса, автозапуск, фоновый поллинг комнат и закрытие HTML
+  function renderUI() {
+    var me = currentAcc();
+    document.getElementById("uiStars").textContent = me ? String(me.stars || 0) : "0";
+    document.getElementById("uiPower").textContent = me ? String(me.tap || 1) : "1";
+    document.getElementById("uiUsdt").textContent = me ? Number(me.usdt || 0).toFixed(2) : "0.00";
+    document.getElementById("uiUser").textContent = me ? "@" + me.username : "@guest";
+    document.getElementById("uiTapGain").textContent = "+" + (me ? (me.tap || 1) : 1) + " ⭐";
+    document.getElementById("uiUpgradeTap").textContent = "Улучшить клик (" + (30 * (me ? (me.tap || 1) : 1)) + " ⭐)";
+
+    var listEl = document.getElementById("pane-chats");
+    listEl.innerHTML = "";
+    if (!me) {
+      listEl.innerHTML = "<div style='padding:10px;color:#94a3b8;font-size:13px;'>Войдите в аккаунт для просмотра чатов.</div>";
+    } else {
+      var keys = [];
+      for (var k in me.chats) {
+        if (me.chats.hasOwnProperty(k)) keys.push(k);
+      }
+      if (keys.length === 0) {
+        listEl.innerHTML = "<div style='padding:10px;color:#94a3b8;font-size:13px;'>Чатов пока нет. Выберите живого игрока во вкладке «Люди».</div>";
+      }
+      for (var i = 0; i < keys.length; i++) {
+        var p = keys[i];
+        var pAcc = appState.accounts[p] || { username: p, nickname: p };
+        var ms = me.chats[p] || [];
+        var last = ms.length ? ms[ms.length - 1] : null;
+        var row = document.createElement("div");
+        row.className = "chat-row" + (me.currentPeer === p ? " active" : "");
+        row.innerHTML = "<div style='font-weight:700;'>" + esc(pAcc.nickname) + "</div><div style='font-size:12px;color:#38bdf8;'>@" + esc(p) + "</div><div style='font-size:12px;color:#94a3b8;margin-top:3px;'>" + (last ? esc(last.text) : "") + "</div>";
+        (function (peerName) {
+          row.onclick = function () {
+            me.currentPeer = peerName;
+            syncRoomFromCloud(me, peerName);
+            saveState();
+            renderUI();
+          };
+        })(p);
+        listEl.appendChild(row);
+      }
+    }
+
+    var curPeer = (me && me.currentPeer && me.chats[me.currentPeer]) ? me.currentPeer : null;
+    var msgBox = document.getElementById("uiMsgs");
+    msgBox.innerHTML = "";
+    if (!me || !curPeer) {
+      document.getElementById("uiChatTitle").textContent = me ? "Выберите собеседника" : "SmartMes";
+      document.getElementById("uiChatSub").textContent = me ? "Переписка видна только вам и собеседнику" : "Войдите в свой аккаунт";
+    } else {
+      var peerInfo = appState.accounts[curPeer] || { username: curPeer, nickname: curPeer };
+      document.getElementById("uiChatTitle").textContent = peerInfo.nickname;
+      document.getElementById("uiChatSub").textContent = "@" + curPeer;
+      var arr = me.chats[curPeer] || [];
+      for (var m = 0; m < arr.length; m++) {
+        var item = arr[m];
+        if (item.trade) {
+          var tr = item.trade;
+          var box = document.createElement("div");
+          box.className = "msg-bubble msg-trade";
+          var stText = tr.status === "accepted" ? "✅ Принят" : (tr.status === "declined" ? "❌ Отклонён" : "⏳ Ожидает ответа");
+          var html = "<div style='font-weight:800;color:#38bdf8;margin-bottom:4px;'>🔄 Обмен (" + esc(stText) + ")</div>";
+          html += "<div style='font-size:12.5px;'>Отдаёт @" + esc(tr.from) + ": <b>" + esc(tr.offerNftLabel || "—") + "</b> " + (tr.offerStars ? Number(tr.offerStars) + " ⭐ " : "") + (tr.offerUsdt ? Number(tr.offerUsdt).toFixed(2) + " USDT" : "") + "</div>";
+          html += "<div style='font-size:12.5px;margin-top:3px;'>Хочет получить: <b>" + esc(tr.wantNftLabel || "—") + "</b> " + (tr.wantStars ? Number(tr.wantStars) + " ⭐ " : "") + (tr.wantUsdt ? Number(tr.wantUsdt).toFixed(2) + " USDT" : "") + "</div>";
+          if (tr.status === "pending" && me.username === tr.to) {
+            html += "<div class='trade-btns'><button type='button' class='btn btn-green btn-sm btn-half' onclick=\"acceptTrade('" + esc(tr.id) + "')\">Принять</button><button type='button' class='btn btn-red btn-sm btn-half' onclick=\"declineTrade('" + esc(tr.id) + "')\">Отклонить</button></div>";
+          }
+          html += "<div class='msg-meta'>" + esc(item.time) + "</div>";
+          box.innerHTML = html;
+          msgBox.appendChild(box);
+        } else {
+          var mine = item.from === me.username;
+          var b = document.createElement("div");
+          b.className = "msg-bubble " + (mine ? "msg-out" : "msg-in") + (item.bg ? " msg-nft" : "");
+          if (item.bg && /^#[0-9a-fA-F]{3,8}$/.test(item.bg)) b.style.backgroundColor = item.bg;
+          b.innerHTML = "<div>" + esc(item.text) + "</div><div class='msg-meta'>" + (mine ? "Вы" : "@" + esc(item.from)) + " • " + esc(item.time) + "</div>";
+          msgBox.appendChild(b);
+        }
+      }
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    var shopHtml = "";
+    for (var n = 0; n < NFT_ITEMS.length; n++) {
+      var def = NFT_ITEMS[n];
+      var upLabel = def.upUsdt > 0 ? (def.upUsdt.toFixed(2) + " USDT") : (def.upStars + " ⭐");
+      shopHtml += "<div class='nft-card'><b>" + esc(def.icon + " " + def.name) + "</b> — <b>" + def.cost + " ⭐</b><div style='font-size:12px;color:#94a3b8;margin:4px 0 6px;'>Случайный фон (чёрный — самый редкий). Улучшение: " + esc(upLabel) + ".</div><button type='button' class='btn btn-sm btn-block' onclick=\"buyNft('" + esc(def.id) + "')\">Купить (" + def.cost + " ⭐)</button></div>";
+    }
+    document.getElementById("uiNftShop").innerHTML = shopHtml;
+
+    var myNftsEl = document.getElementById("uiMyNfts");
+    if (!me || !me.nfts || me.nfts.length === 0) {
+      myNftsEl.innerHTML = "Пока нет купленных NFT.";
+    } else {
+      var outNft = "";
+      for (var y = 0; y < me.nfts.length; y++) {
+        var g = me.nfts[y];
+        var defG = null;
+        for (var z = 0; z < NFT_ITEMS.length; z++) if (NFT_ITEMS[z].id === g.id) defG = NFT_ITEMS[z];
+        var upCostTxt = (defG && defG.upUsdt > 0) ? (defG.upUsdt.toFixed(2) + " USDT") : ((defG ? defG.upStars : 25) + " ⭐");
+        var safeBg = /^#[0-9a-fA-F]{3,8}$/.test(g.bg) ? g.bg : "#1e293b";
+        outNft += "<div class='nft-chip' style='background-color:" + safeBg + ";'>" + esc(g.icon + " " + g.name + " • #" + g.num + " • Ур." + g.lvl) + " <span class='rare-tag'>" + esc(g.bgName || "") + (g.rarity === "Самый редкий" ? " • ★ Самый редкий" : "") + "</span><button type='button' class='btn btn-gold btn-sm btn-block' style='margin-top:6px;' onclick=\"upgradeNft('" + esc(g.uid) + "')\">Улучшить (" + esc(upCostTxt) + ")</button></div>";
+      }
+      myNftsEl.innerHTML = outNft;
+    }
+
+    var pplHtml = "<h3>Реальные люди в сети</h3>";
+    var hasOthers = false;
+    for (var ak in appState.accounts) {
+      if (!appState.accounts.hasOwnProperty(ak)) continue;
+      if (me && ak === me.username) continue;
+      hasOthers = true;
+      var uObj = appState.accounts[ak];
+      pplHtml += "<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #263859;font-size:13px;'><span><b>" + esc(uObj.nickname) + "</b> <span style='color:#38bdf8;'>@" + esc(uObj.username) + "</span></span><button type='button' class='btn btn-sm' onclick=\"openSpecificPeer('" + esc(uObj.username) + "')\">Чат</button></div>";
+    }
+    if (!hasOthers) {
+      pplHtml += "<div style='font-size:12.5px;color:#94a3b8;'>Пока никого нет в облаке, кроме вас. Введите username живого игрока выше или откройте вкладку с другого устройства.</div>";
+    }
+    document.getElementById("uiPeople").innerHTML = pplHtml;
+
+    document.getElementById("uiAdminNote").textContent = (me && me.username === "monk")
+      ? "Активен @monk. Можно менять балансы."
+      : "Доступно только аккаунту @monk.";
+
+    fillTradeSelects();
+  }
+
+  loadState();
+  renderUI();
+  if (currentAcc()) {
+    var s = document.getElementById("authScreen");
+    s.style.display = "none";
+    s.className = "hidden";
+    pushProfileToCloud(currentAcc()).then(function () {
+      pullProfilesFromCloud().then(function () {
+        var meNow = currentAcc();
+        if (meNow && meNow.currentPeer) {
+          syncRoomFromCloud(meNow, meNow.currentPeer);
+        }
+      });
+    });
+    setStatusLine("аккаунт @" + currentAcc().username);
+  } else {
+    pullProfilesFromCloud();
+    setStatusLine("ожидание входа или регистрации");
+  }
+
+  setInterval(function () {
+    var me = currentAcc();
+    if (me && cloudConfigured()) {
+      pullProfilesFromCloud();
+      if (me.currentPeer) {
+        syncRoomFromCloud(me, me.currentPeer);
+      }
+    }
+  }, 3000);
+</script>
+</body>
+</html>
